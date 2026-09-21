@@ -8,7 +8,7 @@
 
 ## Purpose
 
-This wiki is the single authoring location for product plans, architecture, and low-level designs. It is organized for readers first: use the sidebar or a domain index to find a design rather than browsing the Git file list.
+This wiki is the curated reader hub for product plans, architecture, and low-level designs. The codebase copies under `api/docs/`, `spa/docs/`, and `docs/` remain maintained alongside their matching wiki pages. Use the sidebar or a domain index to find a design rather than browsing the Git file list.
 
 ## What belongs here
 
@@ -31,7 +31,7 @@ Keep executable or package-local contracts with the code they govern, including:
 2. Select the owning domain and add the page to its index and the curated sidebar if it is a primary design.
 3. Include status, owner, last-reviewed date, scope, and implementation links.
 4. Link to current code with absolute URLs in the main repository. Use a commit permalink only when documenting historical behavior at a specific revision.
-5. Update the wiki in the same change as an implementation that materially changes an approved design.
+5. Update both the owning local document and its matching wiki page in the same change as an implementation that materially changes an approved design.
 
 ## Lifecycle
 
@@ -43,4 +43,4 @@ Use one lifecycle label near the top of every maintained page:
 - 📦 **Historical** — retained context.
 - ↪ **Superseded** — link immediately to the replacement.
 
-Do not maintain two editable full copies of the same LLD. During migration, repository-local copies remain as a temporary safety net; replace them with redirects or remove them only after the rendered wiki is reviewed.
+Maintain the paired local document and wiki page together. The local copy keeps design material close to the implementation; the wiki copy provides curated navigation and a reader-friendly presentation. When a design changes, update both copies in the same pull request and keep their status, decision, and Mermaid diagrams aligned.
