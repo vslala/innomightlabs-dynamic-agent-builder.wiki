@@ -7,10 +7,7 @@
 ## Product and Foundations
 
 - [Product Plans](Product-Plans-Index)
-  - [First Revenue Wedge](PLAN-revenue-wedge-v1)
-  - [OEM Agent Platform](PLAN-oem-agent-platform-v1)
   - [Agent-Operated Infrastructure](PLAN-infra-agent-wedge-v1)
-- [Multi-Tenancy Foundation](LLD-multi-tenancy-foundation)
 - [Agent Marketplace](LLD-agent-marketplace)
 
 ## Platform Architecture
@@ -42,6 +39,9 @@
 - [Skills and Integrations Index](Skills-and-Integrations-Index)
   - [Google Drive v1](LLD-google-drive-skill-v1)
   - [Google Mail Actions](LLD-google-mail-skill-actions)
+  - [Google Ads Manager](LLD-google-ads-manager-skill)
+  - [MCP Provider Catalog](LLD-mcp-provider-catalog)
+  - [MCP Connector Machinery](LLD-mcp-connector-machinery)
   - [OpenAI OAuth Provider](LLD-openai-oauth-provider)
   - [Agent2Agent Index](Agent2Agent-Index)
   - [CLI Executor](LLD-cli-executor-skill-architecture)
@@ -65,4 +65,5 @@
 ## Reference
 
 - [LLD Template](LLD-Template)
+- [Wiki Documentation Hub](LLD-github-wiki-documentation-hub)
 - [Archive Index](Archive-Index)

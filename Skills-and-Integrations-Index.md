@@ -8,6 +8,9 @@ Skills extend agent and automation behavior. Integrations cover provider authent
 - [OpenAI OAuth / Codex explainer](BLOG-openai-oauth-codex-integration)
 - [Google Drive Skill v1](LLD-google-drive-skill-v1)
 - [Google Mail Skill Actions](LLD-google-mail-skill-actions)
+- [Google Ads Manager Skill and On-Demand Action Disclosure](LLD-google-ads-manager-skill)
+- [MCP Provider Catalog](LLD-mcp-provider-catalog)
+- [MCP Connector Machinery](LLD-mcp-connector-machinery)
 - [Agent2Agent designs](Agent2Agent-Index)
 
 ## Runtime and artifact skills

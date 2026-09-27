@@ -2,7 +2,7 @@
 
 Date: 2026-09-19
 Status: Proposal
-Supersedes: `docs/PLAN-revenue-wedge-v1.md`
+Supersedes: the first revenue wedge plan (`PLAN-revenue-wedge-v1`, since removed)
 Constraints assumed: 6–12 months runway; founder willing to do client work and enterprise sales calls.
 
 ## Recommendation

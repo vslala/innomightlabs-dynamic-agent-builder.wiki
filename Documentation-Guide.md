@@ -43,4 +43,6 @@ Use one lifecycle label near the top of every maintained page:
 - 📦 **Historical** — retained context.
 - ↪ **Superseded** — link immediately to the replacement.
 
+The design behind this wiki is [GitHub Wiki Documentation Hub](LLD-github-wiki-documentation-hub).
+
 Maintain the paired local document and wiki page together. The local copy keeps design material close to the implementation; the wiki copy provides curated navigation and a reader-friendly presentation. When a design changes, update both copies in the same pull request and keep their status, decision, and Mermaid diagrams aligned.

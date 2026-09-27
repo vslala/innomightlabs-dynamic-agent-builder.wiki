@@ -17,7 +17,7 @@ This handbook is the source of truth for product plans, architecture, and low-le
 
 | Area | What it covers |
 | --- | --- |
-| [Product and foundations](Product-Plans-Index) | Product direction, market concepts, and multi-tenancy |
+| [Product and foundations](Product-Plans-Index) | Product direction and market concepts |
 | [Platform architecture](Architecture-Index) | Agent runtime, conversations, orchestration, memory, and scheduling |
 | [Automations](Automations-Index) | Workflow definitions, execution, smart values, and editor UX |
 | [Skills and integrations](Skills-and-Integrations-Index) | OAuth, A2A, installed skills, reports, and artifacts |
