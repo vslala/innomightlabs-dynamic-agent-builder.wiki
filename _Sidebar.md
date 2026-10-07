@@ -54,6 +54,7 @@
   - [Design System Hardening](LLD-frontend-design-system-hardening)
   - [Canvas Artifacts](LLD-canvas-artifacts)
   - [Multimodal Image Generation](LLD-multimodal-image-generation-v1)
+  - [Widget Guest Sessions](LLD-widget-guest-sessions)
 
 ## Delivery and Operations
 
