@@ -52,6 +52,7 @@
 
 - [Experience Index](Experience-Index)
   - [Design System Hardening](LLD-frontend-design-system-hardening)
+  - [Account Invitations](LLD-account-invitations)
   - [Canvas Artifacts](LLD-canvas-artifacts)
   - [Multimodal Image Generation](LLD-multimodal-image-generation-v1)
   - [Widget Guest Sessions](LLD-widget-guest-sessions)
