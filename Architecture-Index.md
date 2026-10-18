@@ -10,6 +10,7 @@ The platform architecture designs explain how requests move through the agent ru
 | [Async chat turns](LLD-async-chat-turns) | 📝 Proposed | Turns that survive navigation and replay SSE transcripts |
 | [Async tool runtime](LLD-async-tool-runtime) | See page | Concurrent and resilient tool execution |
 | [Durable agent orchestration](LLD-durable-agent-orchestration) | See page | Durable orchestration model |
+| [LLM model fallback](LLM-Model-Fallback) | ✅ Implemented | Stored models keep working when vendors retire or withhold them |
 
 ## Memory and background processing
 

@@ -51,7 +51,9 @@
 ## Experience
 
 - [Experience Index](Experience-Index)
+  - [Aura Browser Demo Recorder](LLD-aura-phase9-browser-demo-recorder)
   - [Design System Hardening](LLD-frontend-design-system-hardening)
+  - [Mermaid Chat Diagrams](LLD-mermaid-chat-diagrams)
   - [Account Invitations](LLD-account-invitations)
   - [Canvas Artifacts](LLD-canvas-artifacts)
   - [Multimodal Image Generation](LLD-multimodal-image-generation-v1)
