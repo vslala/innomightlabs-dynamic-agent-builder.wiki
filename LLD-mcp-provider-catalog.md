@@ -596,6 +596,266 @@ item below is a preset-only change if it turns out differently:
   The Connectors page was checked in a browser: the catalog, the Google Ads install form, the custom stdio dialog, and
   the existing connector cards. Live installs of each provider are still to be tested by hand.
 
+## Addendum (2026-10-20): Connectors page redesign and catalog growth
+
+**Status: 🚧 In progress.** Backend fields, the Phase 1 providers and the new page are built (see "Implementation notes (2026-10-20)" at the end of this addendum); live installs and brand icons are pending. Everything above stays as built. This addendum changes only how the catalog is presented and
+which presets it carries. No machinery, transport or auth change.
+
+### Why
+
+The page works but does not help anyone choose. Findings from the current code:
+
+- The catalog and the installed connections are two stacked sections inside an "MCP" tab, with the Google connectors on
+  a separate "Google" tab and a different card design.
+- Five providers fit in a grid. Thirty will not: there is no search, no grouping and no ordering.
+- Icons are five lucide stand-ins (`connectorUi.tsx`); every other key becomes a generic plug. Lucide has no brand
+  marks, so the page looks anonymous.
+- Installed cards show internals (`ID`, `Transport: Hosted (stdio)`, `Auth`) that a user does not need to decide
+  anything.
+- "MCP" is a protocol name. Users look for "Notion" or "Jira", not a transport.
+
+The target is the app-directory layout used by ChatGPT and Claude: one search box, an installed strip, categorised rows
+with a trailing `+`.
+
+### Decisions
+
+| Decision | Reason |
+| --- | --- |
+| **Keep the name "Connectors".** | The product brand is built on it. "Plugin" already means the IDE, macOS and WordPress downloads (`/downloads/plugins`), so reusing it would be ambiguous. |
+| **"MCP" leaves user-facing copy** except on the custom path ("Add custom MCP server"). | Users choose a service, not a protocol. |
+| **One catalog item type for Google and MCP.** | Same row, same search. Install actions differ (`startConnector` vs `installMCPProvider`), so an adapter hides that. |
+| **No Public/Personal toggle.** | Connections belong to the account. There are no per-user connectors. |
+| **Icons are static SVGs keyed by `icon`, with a generated fallback.** | Adding a provider never needs a design pass or a frontend change. |
+| **Presentation metadata lives on the preset** (`category`, `featured`, `tags`). | One source of truth. The SPA holds no per-provider list. |
+
+### Backend: three fields on the preset
+
+```python
+# api/src/connectors/mcp/providers/base.py
+@dataclass(frozen=True)
+class MCPProvider:
+    ...
+    category: str = "other"          # one of CATEGORIES, shown as a section heading
+    featured: bool = False           # also listed under "Popular"
+    tags: tuple[str, ...] = ()       # search synonyms: ("jira", "confluence") on Atlassian
+
+CATEGORIES = ("productivity", "development", "marketing", "payments", "search", "design", "other")
+```
+
+```python
+# api/src/connectors/mcp/models.py
+class MCPProviderResponse(BaseModel):
+    ...
+    category: str
+    featured: bool
+    tags: list[str]
+```
+
+`MCPService.list_providers` copies the three fields across. A test asserts that every preset's `category` is in
+`CATEGORIES`, the same way the transport check works.
+
+### Frontend: the layout
+
+```mermaid
+flowchart TB
+    subgraph page["ConnectorsPage (data loading, OAuth return, dialogs)"]
+        search["ConnectorSearch<br/>name, description, tags"]
+        strip["InstalledStrip<br/>icon chips"]
+        popular["CatalogSection: Popular"]
+        cats["CatalogSection per category"]
+        custom["Add your own: custom MCP server"]
+    end
+    items["catalogItems(providers, google, connections)<br/>one CatalogItem type"]
+    items --> search
+    items --> strip
+    items --> popular
+    items --> cats
+    strip -->|click chip| settings["SchemaFormDialog (settings)"]
+    popular -->|"+"| install["SchemaFormDialog (install) or sign-in redirect"]
+    cats -->|"+"| install
+    custom --> dialog["CustomMCPDialog (unchanged)"]
+
+    classDef new fill:#d1fae5,stroke:#047857,color:#064e3b
+    classDef existing fill:#e5e7eb,stroke:#4b5563,color:#111827
+    class search,strip,popular,cats,items new
+    class settings,install,dialog,custom existing
+```
+
+*Green is new. `SchemaFormDialog`, `CustomMCPDialog` and `MCPRuntimeStatus` are reused unchanged.*
+
+```ts
+// spa/src/pages/dashboard/connectors/catalogItems.ts
+export interface CatalogItem {
+  key: string;
+  kind: "mcp" | "google";
+  name: string;
+  description: string;
+  icon: string;
+  category: string;
+  featured: boolean;
+  tags: string[];
+  installed: boolean;
+  needsAttention: boolean;      // setup_state !== "ready", or OAuth not connected
+  connectionId?: string;        // present when installed (MCP)
+}
+
+/** Case-insensitive match over name, description and tags; an empty query keeps everything. */
+export function filterCatalog(items: CatalogItem[], query: string): CatalogItem[];
+```
+
+Behaviour:
+
+- **Search** filters every section at once and hides empty sections. With a query, "Popular" and the strip collapse
+  into one flat result list.
+- **Installed strip** shows icon chips. A chip with `needsAttention` carries a small dot. Clicking opens that
+  connection's settings (MCP) or reconnects (Google).
+- **Row** shows icon, name, one-line description and a trailing control: `+` when not installed, `…` when installed
+  (Settings, Sign in again, Uninstall). Read-only members see no controls and get the existing "your admins manage
+  these" note.
+- **Several installs of one provider** keep working: the `+` stays available as "Add another" in the `…` menu, and the
+  strip shows one chip per install.
+- The old connection card (ID, transport, auth lines, runtime badge) moves into a **details panel** opened from the
+  chip or `…`, where `MCPRuntimeStatus` still lives.
+- Inline styles move to `ConnectorsPage.module.css`; the page file shrinks by splitting out the components named in the
+  diagram.
+
+### Icons
+
+- Files: `spa/src/assets/connectors/<icon>.svg`, loaded through a `import.meta.glob` map in
+  `ConnectorIcon.tsx`, keyed by the preset's existing `icon` field.
+- Fallback: first letter of the name on a tile whose hue is derived from the key, so an unknown or new provider still
+  looks intentional.
+- Brand terms: most vendors permit their logo for "works with X" use, but each publishes its own rules. Check them
+  before shipping each file and keep to the vendor's supplied artwork, unmodified.
+
+### Providers to add
+
+The web search for the most-used MCP servers (2026 listings and usage rankings) converges on a stable set: GitHub,
+Playwright, Context7, Notion, Supabase, Figma, Atlassian, Slack, Stripe and HubSpot. Rankings differ by measure (search
+volume, GitHub stars, community usage polls) and come from secondary blogs, so treat them as a shortlist, not a
+measurement.
+
+| Provider | Category | Source of the preset | Expected sign-in | Phase |
+| --- | --- | --- | --- | --- |
+| Atlassian | productivity | exists | DCR | built |
+| GitHub | development | exists | own OAuth app | built |
+| Canva | design | exists | own OAuth client | built |
+| Google Ads | marketing | exists (hosted stdio) | Google sign-in | built |
+| Tavily | search | exists | DCR | built |
+| Gmail, Google Drive | productivity | exist (Google connectors) | Google sign-in | built, shown as rows |
+| Notion | productivity | hosted remote server | DCR | 1 |
+| Linear | productivity | hosted remote server | DCR | 1 |
+| Sentry | development | hosted remote server | DCR | 1 |
+| Supabase | development | hosted remote server | DCR | 1 |
+| Context7 | development | hosted remote server | none or API key | 1 |
+| Figma | design | hosted remote server | allow-listed clients only | not built (see Phase 2 notes) |
+| Slack | productivity | hosted remote server | own Slack app; workspace admin approval | 2, built |
+| Stripe | payments | hosted remote server | DCR | 2, built |
+| HubSpot | marketing | hosted remote server | own MCP auth app | 2, built |
+| Playwright | development | hosted stdio | none | 3, deferred (see Phase 3 notes) |
+
+Phases:
+
+1. **Phase 1** are one-click installs. Each is a ~15-line preset like `tavily.py`, and `DiscoveredOAuth` already covers
+   them.
+2. **Phase 2** need the user's own OAuth client or an admin approval step, so they reuse `oauth_client_inputs(...)`
+   like GitHub and Canva.
+3. **Phase 3** (Playwright) runs a browser in the sidecar. It is the most-cited server but needs the stdio runtime's
+   memory and sandbox limits checked first, so it waits.
+
+**Verify before each preset.** Server URLs, whether the server offers dynamic client registration, and the scopes
+must be confirmed from the vendor's own documentation. The search results quoted third-party blog URLs, and some
+servers (Google Drive, Gmail) are still in vendor preview. Record each check in "Implementation notes", as the
+sections above do.
+
+### Implementation map
+
+| Change | File |
+| --- | --- |
+| `category`, `featured`, `tags`, `CATEGORIES` | `api/src/connectors/mcp/providers/base.py` |
+| Response fields | `api/src/connectors/mcp/models.py`, `service.py` |
+| New presets, registered in `PROVIDERS` | `api/src/connectors/mcp/providers/<key>.py`, `__init__.py` |
+| Category/metadata test | `api/tests/.../test_mcp_providers.py` |
+| `MCPProvider` type gains the three fields | `spa/src/types/connectors.ts` |
+| `CatalogItem`, `catalogItems`, `filterCatalog` + vitest | `spa/src/pages/dashboard/connectors/catalogItems.ts` |
+| Search, strip, section, row, icon components | `spa/src/pages/dashboard/connectors/` |
+| Page rewritten on those parts; tabs removed | `spa/src/pages/dashboard/ConnectorsPage.tsx` and `.module.css` |
+| Brand SVGs | `spa/src/assets/connectors/` |
+| Sidebar and docs copy: "MCP" becomes "connector" | `Sidebar.tsx`, `DashboardLayout.tsx`, docs pages |
+
+### Rollout and validation
+
+- The three response fields are additive, so an older SPA keeps working against a newer API. Ship the API first.
+- Presets and icons ship together; a preset without an icon file still renders through the fallback.
+- Tests: preset metadata (valid category, transport matches target); `filterCatalog` (name, tag, case, empty query,
+  no match); a component test that an installed item shows `…` and an uninstalled one shows `+`, and that a read-only
+  member sees neither.
+- Manual: install a Phase 1 provider end to end (the `+` click, sign-in redirect, return to the page, chip appears with
+  no dot), search for a tag synonym, and check the page in light and dark themes.
+- Run `yarn design:audit`, since the old inline controls are replaced with `components/ui` primitives.
+
+### Open questions
+
+1. Final Phase 2 list, after checking sign-in support with each vendor.
+2. Whether Google rows keep a separate "Google" heading or sit under Productivity with the rest.
+
+### Implementation notes (2026-10-20)
+
+- **Departures from the design above.**
+  - The installed strip has one chip per connector, not one per install. Several installs of one provider are listed
+    in that connector's details dialog, which also holds **Add another**.
+  - The `…` menu is a **Manage** button that opens the details dialog. There is no dropdown, so Settings, Sign in
+    again and Uninstall sit on each connection's card in the dialog.
+  - Install state comes from the account's connections, not the providers' `installed_count`.
+  - The page has no side nav or tabs. Google rows appear under Productivity (and Popular). They are listed as
+    installed only when connected, and their dialog offers **Reconnect**.
+  - Hand-added servers have their own "Your own server" section, which also holds **Add your own**. The old header
+    button is gone.
+- **Built:** `category`, `featured` and `tags` on presets and `GET /connectors/mcp/providers`; presets for Notion,
+  Linear, Sentry, Supabase and Context7; `catalogItems.ts`, `ConnectorCatalog`, `ConnectorDetailsDialog`,
+  `MCPConnectionCard`, `ConnectorIcon`; `MCPProviderCatalog.tsx` and `ConnectorsPage.module.css` removed.
+- **Sources checked for the presets.** Notion, Linear and Supabase document hosted servers with OAuth and dynamic client
+  registration. Sentry documents `https://mcp.sentry.dev/mcp` with OAuth on first connect but states no registration
+  details, so a live install is the check. Context7 takes an optional API key as `Authorization: Bearer`; a
+  `CONTEXT7_API_KEY` header appears in some third-party READMEs and is not used.
+- **Icons.** Each provider's own icon, taken from its site and served from our origin: `spa/src/assets/connectors/`
+  (sources listed in its README). Hotlinking vendor URLs was rejected: favicon paths change without notice, vendors can
+  block hotlinks, and every page view would tell each vendor which connectors an account is looking at. Glyph-only marks
+  (GitHub, Sentry) sit padded on a white tile; the rest are full-bleed app icons. A key with no file, and every server
+  added by hand, gets a lettered tile whose hue comes from the name. Canva's icon is 32px (its largest public one).
+- **Verified:** preset, install and listing tests (141 MCP tests pass); `catalogItems` and `ConnectorCatalog` tests;
+  type check, lint on the connector files and a production build. Not yet done: a browser check of the page and live
+  installs of the new providers.
+
+### Implementation notes: Phase 2 and Phase 3 (2026-10-20)
+
+**Phase 2.** Checked against each server's own OAuth metadata, and our `discover_oauth_provider` was run against the
+live servers with `register_client=False` (nothing registered).
+
+| Provider | URL | Sign-in | Preset |
+| --- | --- | --- | --- |
+| Stripe | `https://mcp.stripe.com` | Dynamic registration, public client with PKCE | one click, `DiscoveredOAuth` |
+| HubSpot | `https://mcp.hubspot.com` | No registration; the user creates an MCP auth app (Development → MCP Auth Apps) | `DiscoveredOAuth(register_client=False)` with the user's client; scopes follow the server's tools |
+| Slack | `https://mcp.slack.com/mcp` | No registration; MCP clients must be backed by an internal or Marketplace Slack app, and a workspace admin must approve | `FixedOAuth` with the user's app |
+
+- **Slack scopes are chosen by the preset, not discovered.** The server lists 30 scopes including writes. Agents run
+  unattended, so the preset requests read scopes only and adds `chat:write`, `reactions:write`, `canvases:write`,
+  `lists:write` and `files:write` when "Allow posting and edits" is Yes, like GitHub's write switch.
+- **Figma is not built.** `mcp.figma.com/mcp` only accepts allow-listed OAuth clients: dynamic registration at
+  `api.figma.com/v1/oauth/mcp/register` is restricted by client name, personal access tokens are not accepted, and a
+  standard Figma OAuth app does not get `mcp:connect`. It needs Figma to approve us as a client (its MCP catalog
+  process), so it waits on that.
+- **Stripe is a public preview**, and its MCP docs say full-access and untagged restricted API keys stop working in
+  December 2026. We use OAuth, so that does not affect us. OAuth is not available for connected accounts.
+- **Not yet verified live:** a real sign-in with each of the three. Slack is the most likely to need a fix: its
+  `oauth.v2.user.access` token response and scope parameter were not exercised, only the metadata and the preset's
+  scopes.
+
+**Phase 3 (Playwright) is deferred.** The runner only hosts Python servers, Playwright MCP is Node plus Chromium, and a
+browser on the runner's private network could reach internal services (Playwright's origin flags are not a security
+boundary). It needs its own browser service with network egress limits, or a hosted browser provider, as a separate
+design.
+
 ## Related documentation
 
 - [Skills and Integrations](Skills-and-Integrations-Index)
