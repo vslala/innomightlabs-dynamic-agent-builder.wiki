@@ -11,6 +11,7 @@ Skills extend agent and automation behavior. Integrations cover provider authent
 - [Google Ads Manager Skill and On-Demand Action Disclosure](LLD-google-ads-manager-skill)
 - [MCP Provider Catalog](LLD-mcp-provider-catalog)
 - [MCP Connector Machinery](LLD-mcp-connector-machinery)
+- [Social Cross-Posting](LLD-social-cross-posting) - 📝 Proposed: social connectors (a Social tab beside MCPs); publish one post everywhere from an automation the agent triggers
 - [Agent2Agent designs](Agent2Agent-Index)
 
 ## Runtime and artifact skills
