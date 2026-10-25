@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | 🚧 In progress: implemented on `feature/mcp-connector-machinery`, pending live provider testing |
 | Owner | InnomightLabs API / SPA |
-| Last reviewed | 2026-09-26 |
+| Last reviewed | 2026-10-20 |
 | Scope | [`api/src/connectors/mcp/providers/`](https://github.com/vslala/innomightlabs-dynamic-agent-builder/tree/main/api/src/connectors/mcp), [`spa/src/pages/dashboard/ConnectorsPage.tsx`](https://github.com/vslala/innomightlabs-dynamic-agent-builder/blob/main/spa/src/pages/dashboard/ConnectorsPage.tsx) |
 | Tracker | — |
 | Depends on | [MCP Connector Machinery](LLD-mcp-connector-machinery) |
@@ -15,6 +15,40 @@
 > `ResolvedConnection` out of the [machinery's](LLD-mcp-connector-machinery) own parts (targets, auth sources,
 > credential deliveries) plus the few values only the user can supply. The catalog adds no transport, auth, or runtime
 > code of its own. Transport or auth changes belong to the machinery, and provider changes belong to one preset module.
+
+## Implementation notes (2026-10-20): public hosted providers
+
+The catalog now also includes these Streamable HTTP presets, registered in
+`api/src/connectors/mcp/providers/__init__.py`. Existing presets and install semantics are unchanged.
+
+| Preset key | Server URL | Setup and credential delivery |
+| --- | --- | --- |
+| `deepwiki` | `https://mcp.deepwiki.com/mcp` | No inputs or authentication; public GitHub repository documentation |
+| `microsoft_learn` | `https://learn.microsoft.com/api/mcp` | No inputs or authentication; public Microsoft documentation and code samples |
+| `exa` | `https://mcp.exa.ai/mcp` | Optional password input `api_key`, delivered as `x-api-key`; omit for free rate-limited access |
+| `hugging_face` | `https://huggingface.co/mcp` | Optional password input `token`, delivered as `Authorization: Bearer`; omit for anonymous tools and rate limits |
+
+These presets reuse `HttpTarget`, existing input validation, encrypted secret storage, install forms,
+and settings forms. No OAuth client, new environment variable, database migration or dependency is needed.
+DeepWiki and Microsoft Learn install immediately. Exa and Hugging Face show a schema-driven form whose
+secret can be left blank; authenticated usage is subject to the provider's plan, permissions and limits.
+Optional static credentials use the existing API-key auth classification even when omitted.
+
+Each new icon is bundled locally under `spa/src/assets/connectors/`, with provenance in its README.
+The shared `ConnectorIcon` renders it in the catalog, Installed strip and details dialog.
+`connectionIcon.ts` recognizes their exact MCP hostnames for custom installations without changing
+provider membership or authentication. Unknown servers still use the server symbol.
+
+Validation covers preset metadata/transport, credential-free installs, optional credential headers,
+secret redaction and settings preservation, backend-to-frontend icon coverage and custom URL matching.
+Unit tests use fakes, not live MCP servers. A credential-free Hugging Face initialization was also checked;
+live end-to-end tool calls for all four services remain a manual rollout check. Do not put credentials
+in server URLs. No deployment or existing account connections are changed by this code update.
+
+Provider references: [DeepWiki](https://docs.devin.ai/work-with-devin/deepwiki-mcp),
+[Microsoft Learn](https://learn.microsoft.com/en-us/training/support/mcp),
+[Exa](https://docs.exa.ai/reference/exa-mcp),
+[Hugging Face](https://huggingface.co/docs/hub/en/hf-mcp-server).
 
 ## Context and problem
 

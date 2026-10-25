@@ -9,6 +9,7 @@ Skills extend agent and automation behavior. Integrations cover provider authent
 - [Google Drive Skill v1](LLD-google-drive-skill-v1)
 - [Google Mail Skill Actions](LLD-google-mail-skill-actions)
 - [Google Ads Manager Skill and On-Demand Action Disclosure](LLD-google-ads-manager-skill)
+- [WordPress Search Post Reading](LLD-wordpress-search-post-reading) - A post's full content through the REST API (`content.rendered`) as Markdown, by id from search
 - [MCP Provider Catalog](LLD-mcp-provider-catalog)
 - [MCP Connector Machinery](LLD-mcp-connector-machinery)
 - [Social Cross-Posting](LLD-social-cross-posting) - 📝 Proposed: social connectors (a Social tab beside MCPs); publish one post everywhere from an automation the agent triggers
@@ -20,6 +21,7 @@ Skills extend agent and automation behavior. Integrations cover provider authent
 - [REST Template Skill](LLD-rest-template-skill)
 - [Tool Command Execution](LLD-tool-command-execution)
 - [Upload File Artifact Skill](LLD-upload-file-artifact-skill)
+- [Browser Studio Skill](LLD-browser-studio-skill) - 🚧 In progress: inspect pages and record site walkthroughs, render HTML motion-graphics scenes, compose videos, upload as artifacts
 - [HTML Report Skill](LLD-html-report-skill)
 - [League Insights HTML Report Skill](LLD-league-insights-html-report-skill)
 - [Artifact and report index](Artifacts-and-Reports-Index)

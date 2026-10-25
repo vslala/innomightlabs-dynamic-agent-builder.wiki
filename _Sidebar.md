@@ -17,6 +17,8 @@
   - [Async Chat Turns](LLD-async-chat-turns)
   - [Async Tool Runtime](LLD-async-tool-runtime)
   - [Durable Agent Orchestration](LLD-durable-agent-orchestration)
+  - [Documents](LLD-documents)
+  - [Message references and tool families](LLD-message-references-and-tool-families)
 - [Memory](Memory-Index)
   - [User-Scoped Memory Blocks](LLD-memory-block-user-scoping)
   - [Dream Framework](LLD-dream-framework)
@@ -46,11 +48,13 @@
   - [Agent2Agent Index](Agent2Agent-Index)
   - [CLI Executor](LLD-cli-executor-skill-architecture)
   - [REST Template](LLD-rest-template-skill)
+  - [WordPress Post Reading](LLD-wordpress-search-post-reading)
   - [Artifacts and Reports](Artifacts-and-Reports-Index)
 
 ## Experience
 
 - [Experience Index](Experience-Index)
+  - [WordPress Public Ask](LLD-wordpress-public-ask)
   - [Aura Browser Demo Recorder](LLD-aura-phase9-browser-demo-recorder)
   - [Design System Hardening](LLD-frontend-design-system-hardening)
   - [Mermaid Chat Diagrams](LLD-mermaid-chat-diagrams)
