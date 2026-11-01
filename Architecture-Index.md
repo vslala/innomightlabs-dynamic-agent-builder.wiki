@@ -12,6 +12,12 @@ The platform architecture designs explain how requests move through the agent ru
 | [Durable agent orchestration](LLD-durable-agent-orchestration) | See page | Durable orchestration model |
 | [LLM model fallback](LLM-Model-Fallback) | ✅ Implemented | Stored models keep working when vendors retire or withhold them |
 
+## Security and administrative policy
+
+| Design | Status | Focus |
+| --- | --- | --- |
+| [Owner-scoped security exceptions](LLD-owner-scoped-security-exceptions) | 📝 Proposed | Backend-managed owner/account/origin grants for REST automations without disabling private-network protections |
+
 ## Documents and knowledge
 
 | Design | Status | Focus |

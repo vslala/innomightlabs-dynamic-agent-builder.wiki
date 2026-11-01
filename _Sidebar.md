@@ -14,6 +14,7 @@
 
 - [Architecture Index](Architecture-Index)
   - [Agent Runtime Refactor](LLD-agent-runtime-refactor)
+  - [Owner-scoped security exceptions](LLD-owner-scoped-security-exceptions)
   - [Async Chat Turns](LLD-async-chat-turns)
   - [Async Tool Runtime](LLD-async-tool-runtime)
   - [Durable Agent Orchestration](LLD-durable-agent-orchestration)
