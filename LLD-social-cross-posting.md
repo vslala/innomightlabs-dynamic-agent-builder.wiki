@@ -24,6 +24,9 @@
 
 ## Implementation notes
 
+- **2026-11-01: the Meta networks have their own LLD**, [Threads, Instagram and Facebook Pages](LLD-meta-social-networks). It replaces §2's Facebook, Instagram and
+  Threads rows, §5's public URL (still to build) and §12's data-deletion callback with what Meta's docs say today.
+
 - **2026-10-21: scheduler entry-trigger bug fixed** (§9, change 1). `AutomationRunner.create_scheduled_run`
   now passes its `trigger_id` to `_create_run` (`api/src/automations/runner.py:150`). It used to pass `None`,
   so a run started by a schedule trigger entered at the first manual trigger.

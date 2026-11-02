@@ -13,6 +13,7 @@ Skills extend agent and automation behavior. Integrations cover provider authent
 - [MCP Provider Catalog](LLD-mcp-provider-catalog)
 - [MCP Connector Machinery](LLD-mcp-connector-machinery)
 - [Social Cross-Posting](LLD-social-cross-posting) - 📝 Proposed: social connectors (a Social tab beside MCPs); publish one post everywhere from an automation the agent triggers
+- [Threads, Instagram and Facebook Pages](LLD-meta-social-networks) - 🚧 In progress (Facebook Pages built): the Meta networks on the Social tab with LinkedIn's flow; token renewal, public image URLs, reading own posts (`recent_posts`), Meta deauthorize/data-deletion callbacks
 - [Action Consent](LLD-action-consent) - 🚧 In progress: the person approves, edits, always allows or rejects what a tool does for them; automation steps approved when built
 - [Agent2Agent designs](Agent2Agent-Index)
 
